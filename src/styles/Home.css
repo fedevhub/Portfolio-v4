@@ -1,0 +1,325 @@
+.hero-section {
+  position: relative;
+  min-height: var(--viewport-stable-height, 100vh);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: calc(env(safe-area-inset-top, 0px) + 120px) 0 28px;
+  overflow: hidden;
+  gap: 32px;
+}
+
+.hero-container {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* =========================================================
+   CENTERED EDITORIAL HERO CONTENT
+   ========================================================= */
+.hero-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  max-width: 780px;
+  margin: 0 auto;
+}
+
+.hero-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-card);
+  font-family: var(--font-heading);
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  margin-bottom: 24px;
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent-red);
+  animation: statusPulse 2.2s ease-in-out infinite;
+}
+
+@keyframes statusPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+.hero-greeting {
+  margin: 0 0 12px;
+  font-family: var(--font-heading);
+  font-size: 0.84rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent-red);
+}
+
+.hero-name {
+  margin: 0 0 18px;
+  font-family: var(--font-display);
+  font-size: clamp(2.85rem, 6.8vw, 5.4rem);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  color: var(--text-primary);
+}
+
+.hero-name-accent {
+  color: var(--accent-red);
+}
+
+/* Typing Role Animation */
+.hero-typing-row {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 36px;
+  margin-bottom: 18px;
+}
+
+.hero-typing-prefix {
+  font-family: var(--font-heading);
+  font-size: clamp(1rem, 1.8vw, 1.28rem);
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.hero-typing-text {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--font-display);
+  font-size: clamp(1.08rem, 2vw, 1.38rem);
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.hero-typing-cursor {
+  display: inline-block;
+  width: 2px;
+  height: 1.12em;
+  margin-left: 4px;
+  background: var(--accent-red);
+  animation: cursorBlink 0.9s steps(2, start) infinite;
+}
+
+@keyframes cursorBlink {
+  to {
+    visibility: hidden;
+  }
+}
+
+.hero-intro {
+  margin: 0 0 32px;
+  max-width: 560px;
+  font-size: clamp(0.96rem, 1.2vw, 1.05rem);
+  line-height: 1.72;
+  color: var(--text-muted);
+}
+
+.hero-cta-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 30px;
+}
+
+.hero-bottom-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+
+.hero-socials-list {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hero-social-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-muted);
+  font-size: 0.96rem;
+  text-decoration: none;
+  transition: transform var(--transition-base), border-color var(--transition-base), color var(--transition-base);
+}
+
+.hero-social-btn:hover {
+  color: var(--accent-red);
+  border-color: var(--border-maroon);
+  transform: translateY(-2px);
+}
+
+.hero-bottom-divider {
+  width: 1px;
+  height: 20px;
+  background: var(--border-subtle);
+}
+
+.hero-cv-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 2px;
+  font-family: var(--font-heading);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-decoration: none;
+  border-bottom: 1px solid var(--border-maroon);
+  transition: color var(--transition-base), border-color var(--transition-base);
+}
+
+.hero-cv-link:hover {
+  color: var(--text-primary);
+  border-bottom-color: var(--accent-red);
+}
+
+/* =========================================================
+   MOVING MARQUEE STRIP (ROLES & SKILL ICONS)
+   ========================================================= */
+.hero-marquee-wrap {
+  position: relative;
+  width: 100%;
+  border-top: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-secondary);
+  padding: 15px 0;
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent 0%, black 8%, black 92%, transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, black 8%, black 92%, transparent 100%);
+}
+
+.hero-marquee-track {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  animation: heroMarquee 32s linear infinite;
+}
+
+.hero-marquee-wrap:hover .hero-marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes heroMarquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.marquee-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding-inline: 18px;
+  font-family: var(--font-heading);
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.marquee-item i {
+  font-size: 1rem;
+  color: var(--accent-red);
+}
+
+.marquee-item.is-role {
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.marquee-sep {
+  margin-left: 16px;
+  color: var(--border-medium);
+  font-weight: 700;
+}
+
+/* =========================================================
+   SCROLL INDICATOR
+   ========================================================= */
+.hero-scroll-indicator {
+  display: flex;
+  justify-content: center;
+}
+
+.scroll-indicator-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  font-family: var(--font-heading);
+  font-size: 0.76rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  transition: color var(--transition-base), transform var(--transition-base);
+}
+
+.scroll-indicator-link:hover {
+  color: var(--accent-red);
+  transform: translateY(2px);
+}
+
+@media (max-width: 576px) {
+  .hero-section {
+    padding: calc(env(safe-area-inset-top, 0px) + 96px) 0 24px;
+    gap: 24px;
+  }
+
+  .hero-name {
+    font-size: clamp(2.35rem, 11.5vw, 3.2rem);
+    margin-bottom: 14px;
+  }
+
+  .hero-cta-group {
+    width: 100%;
+    gap: 10px;
+  }
+
+  .hero-cta-group .btn-futuristic-primary,
+  .hero-cta-group .btn-futuristic-secondary {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+
+  .marquee-item {
+    padding-inline: 14px;
+    font-size: 0.78rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-marquee-track {
+    animation: none;
+  }
+}
