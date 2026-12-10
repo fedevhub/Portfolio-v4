@@ -50,7 +50,6 @@ export default function Footer() {
           transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
         >
           <div className="contact-main">
-            <span className="section-kicker">Contact</span>
             <h2 id="contact-title" className="contact-headline">
               Let&apos;s build something{" "}
               <span className="section-headline-accent">great</span> together.

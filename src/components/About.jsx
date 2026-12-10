@@ -76,8 +76,6 @@ export default function About() {
             viewport={{ once: true, amount: 0.15 }}
             transition={{ duration: 0.65, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
           >
-            <span className="section-kicker">About</span>
-
             <h2 id="about-title" className="about-headline">
               CRAFTING CLEAN{" "}
               <span className="section-headline-accent">INTERFACES</span> &amp;{" "}

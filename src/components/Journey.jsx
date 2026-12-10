@@ -301,7 +301,6 @@ function JourneyEditorPage({ mode }) {
         <div className="journey-editor-card">
           <div className="journey-editor-header">
             <div>
-              <span className="section-kicker">Journey Editor</span>
               <h3>{isEditMode ? "Edit Education & Experience" : "Add Education & Experience"}</h3>
             </div>
 
@@ -554,7 +553,6 @@ export default function Journey() {
             viewport={{ once: true, amount: 0.15 }}
             transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
           >
-            <span className="section-kicker">Journey</span>
             <h2 id="journey-title" className="section-headline">
               Education &amp; <span className="section-headline-accent">Experience</span>
             </h2>

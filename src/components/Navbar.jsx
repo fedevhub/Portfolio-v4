@@ -16,7 +16,7 @@ import { getNavbarOffset, scrollToSectionId } from "../utils/sectionScroll";
 const NAV_ITEMS = [
   { id: "home", label: "Home" },
   { id: "about", label: "About" },
-  { id: "tools", label: "Skills" },
+  { id: "tools", label: "Tools" },
   { id: "journey", label: "Journey" },
   { id: "project", label: "Projects" },
   { id: "services", label: "Services" },

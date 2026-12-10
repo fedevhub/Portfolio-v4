@@ -52,7 +52,6 @@ export default function Services() {
           viewport={{ once: true, amount: 0.15 }}
           transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
         >
-          <span className="section-kicker">Services</span>
           <h2 id="services-title" className="section-headline">
             How I <span className="section-headline-accent">Work</span>
           </h2>

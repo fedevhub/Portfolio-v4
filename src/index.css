@@ -370,15 +370,6 @@ select:focus-visible {
   margin-bottom: clamp(32px, 4vw, 48px);
 }
 
-.section-kicker {
-  font-family: var(--font-heading);
-  font-size: 0.74rem;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--accent-red);
-}
-
 .section-headline {
   font-family: var(--font-display);
   font-size: clamp(1.9rem, 3.6vw, 2.95rem);

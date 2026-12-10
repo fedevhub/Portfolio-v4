@@ -288,7 +288,6 @@ export default function Skills() {
         >
           <div className="skills-heading-actions">
             <div className="section-header-editorial skills-header">
-              <span className="section-kicker">Skills</span>
               <h2 id="skills-title" className="section-headline">
                 Tools &amp; <span className="section-headline-accent">Technologies</span>
               </h2>
@@ -438,7 +437,6 @@ export default function Skills() {
           >
             <div className="skill-editor-header">
               <div>
-                <span className="section-kicker">Skill Record</span>
                 <h3 id="skill-editor-title">{editId ? "Edit Skill" : "Add Skill"}</h3>
               </div>
               <button

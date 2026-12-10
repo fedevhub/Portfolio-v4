@@ -1045,7 +1045,6 @@ function ProjectEditorPage({ mode }) {
         <div className={`project-admin-panel project-editor-panel ${isEditMode ? "edit-mode" : "add-mode"}`}>
           <div className="project-admin-header project-editor-header">
             <div>
-              <span className="section-kicker">Project Editor</span>
               <h3>{isEditMode ? "Edit Project" : "Add Project"}</h3>
             </div>
 
@@ -1209,7 +1208,6 @@ export default function Project() {
                 viewport={{ once: true, amount: 0.15 }}
                 transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
               >
-                <span className="section-kicker">Selected Works</span>
                 <h2 id="projects-title" className="section-headline">
                   Featured <span className="section-headline-accent">Projects</span>
                 </h2>
