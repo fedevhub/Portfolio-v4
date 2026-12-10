@@ -1176,6 +1176,26 @@
 }
 
 @media (max-width: 640px) {
+  .projects-controls {
+    justify-content: stretch;
+  }
+
+  .card-filter {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+    gap: 5px;
+    padding: 6px;
+    border-radius: 20px;
+  }
+
+  .filter-btn {
+    min-width: 0;
+    padding: 10px 6px;
+    font-size: 0.7rem;
+    white-space: nowrap;
+  }
+
   .projects-uniform-grid {
     grid-template-columns: 1fr;
   }
