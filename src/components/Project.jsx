@@ -31,12 +31,16 @@ const FILTERS = [
   { label: "All", value: "all" },
   { label: "Landing Page", value: "landing-page" },
   { label: "Web App", value: "web-app" },
+  { label: "App", value: "app" },
+  { label: "Desktop", value: "desktop" },
   { label: "UI/UX Design", value: "ui-ux" },
 ];
 
 const CATEGORY_LABELS = {
   "landing-page": "Landing Page",
   "web-app": "Web Application",
+  app: "App",
+  desktop: "Desktop",
   "ui-ux": "UI/UX Design",
 };
 
@@ -74,6 +78,95 @@ function getMobilePaginationPages(currentPage, totalPages) {
   if (currentPage <= 2) return [1, 2, 3];
   if (currentPage >= totalPages - 1) return [totalPages - 2, totalPages - 1, totalPages];
   return [currentPage - 1, currentPage, currentPage + 1];
+}
+
+function ProjectPagination({ currentPage, totalPages, mobilePages, onPageChange, placement }) {
+  if (totalPages <= 1) return null;
+
+  return (
+    <div className={`portfolio-pagination ${placement === "top" ? "is-top" : ""}`}>
+      <ul className="pagination-custom pagination-desktop" aria-label="Project pages">
+        <li>
+          <button
+            type="button"
+            className={`page-item-custom ${currentPage === 1 ? "disabled" : ""}`}
+            disabled={currentPage === 1}
+            onClick={() => onPageChange(currentPage - 1)}
+            aria-label="Previous page"
+          >
+            <ChevronLeft size={16} />
+          </button>
+        </li>
+
+        {Array.from({ length: totalPages }).map((_, index) => {
+          const page = index + 1;
+          return (
+            <li key={page}>
+              <button
+                type="button"
+                className={`page-item-custom ${currentPage === page ? "active" : ""}`}
+                onClick={() => onPageChange(page)}
+                aria-current={currentPage === page ? "page" : undefined}
+              >
+                {page}
+              </button>
+            </li>
+          );
+        })}
+
+        <li>
+          <button
+            type="button"
+            className={`page-item-custom ${currentPage === totalPages ? "disabled" : ""}`}
+            disabled={currentPage === totalPages}
+            onClick={() => onPageChange(currentPage + 1)}
+            aria-label="Next page"
+          >
+            <ChevronRight size={16} />
+          </button>
+        </li>
+      </ul>
+
+      <ul className="pagination-custom pagination-mobile" aria-label="Project pages">
+        <li>
+          <button
+            type="button"
+            className={`page-item-custom ${currentPage === 1 ? "disabled" : ""}`}
+            disabled={currentPage === 1}
+            onClick={() => onPageChange(currentPage - 1)}
+            aria-label="Previous page"
+          >
+            <ChevronLeft size={16} />
+          </button>
+        </li>
+
+        {mobilePages.map((page) => (
+          <li key={page}>
+            <button
+              type="button"
+              className={`page-item-custom ${currentPage === page ? "active" : ""}`}
+              onClick={() => onPageChange(page)}
+              aria-current={currentPage === page ? "page" : undefined}
+            >
+              {page}
+            </button>
+          </li>
+        ))}
+
+        <li>
+          <button
+            type="button"
+            className={`page-item-custom ${currentPage === totalPages ? "disabled" : ""}`}
+            disabled={currentPage === totalPages}
+            onClick={() => onPageChange(currentPage + 1)}
+            aria-label="Next page"
+          >
+            <ChevronRight size={16} />
+          </button>
+        </li>
+      </ul>
+    </div>
+  );
 }
 
 function getIsAdmin(role) {
@@ -258,6 +351,15 @@ function ProjectForm({
   onBack,
 }) {
   const [newPreviews, setNewPreviews] = useState([]);
+  const newPreviewsRef = useRef([]);
+
+  function updateNewPreviews(updater) {
+    setNewPreviews((current) => {
+      const updated = updater(current);
+      newPreviewsRef.current = updated;
+      return updated;
+    });
+  }
 
   const handleFileChange = (event) => {
     const selectedFiles = Array.from(event.target.files ?? []);
@@ -269,7 +371,7 @@ function ProjectForm({
     }));
 
     onChange("files", [...formData.files, ...selectedFiles]);
-    setNewPreviews((prev) => [...prev, ...addedPreviews]);
+    updateNewPreviews((prev) => [...prev, ...addedPreviews]);
     event.target.value = "";
   };
 
@@ -290,18 +392,18 @@ function ProjectForm({
       "files",
       formData.files.filter((_, index) => index !== indexToRemove),
     );
-    setNewPreviews((prev) => prev.filter((_, index) => index !== indexToRemove));
+    updateNewPreviews((prev) => prev.filter((_, index) => index !== indexToRemove));
   };
 
   useEffect(() => {
     return () => {
-      newPreviews.forEach((item) => {
+      newPreviewsRef.current.forEach((item) => {
         if (item.url?.startsWith("blob:")) {
           URL.revokeObjectURL(item.url);
         }
       });
     };
-  }, [newPreviews]);
+  }, []);
 
   const totalImagesCount = formData.existingImages.length + newPreviews.length;
 
@@ -1099,24 +1201,24 @@ export default function Project() {
       <section id="project" className="portfolio-section section-shell" aria-labelledby="projects-title">
         <div className="portfolio-container">
           <div className="projects-top-bar">
-            <Motion.div
-              className="section-header-editorial projects-header"
-              initial={{ opacity: 0, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.15 }}
-              transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-            >
-              <span className="section-kicker">Selected Works</span>
-              <h2 id="projects-title" className="section-headline">
-                Featured <span className="section-headline-accent">Projects</span>
-              </h2>
-              <p className="section-lead">
-                Kumpulan proyek yang dihasilkan dari pembelajaran dan eksplorasi saya di dunia
-                pengembangan web dan desain antarmuka.
-              </p>
-            </Motion.div>
+            <div className="projects-heading-row">
+              <Motion.div
+                className="section-header-editorial projects-header"
+                initial={{ opacity: 0, y: 16 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.15 }}
+                transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+              >
+                <span className="section-kicker">Selected Works</span>
+                <h2 id="projects-title" className="section-headline">
+                  Featured <span className="section-headline-accent">Projects</span>
+                </h2>
+                <p className="section-lead">
+                  Kumpulan proyek yang dihasilkan dari pembelajaran dan eksplorasi saya di dunia
+                  pengembangan web dan desain antarmuka.
+                </p>
+              </Motion.div>
 
-            <div className="projects-controls">
               {isAdmin && (
                 <Link
                   to="/project/add"
@@ -1127,7 +1229,9 @@ export default function Project() {
                   <span>Add Project</span>
                 </Link>
               )}
+            </div>
 
+            <div className="projects-controls">
               <div className="card-filter" role="tablist" aria-label="Filter projects by category">
                 {FILTERS.map((filter) => {
                   const isSelected = activeFilter === filter.value;
@@ -1324,90 +1428,13 @@ export default function Project() {
             </Motion.div>
           )}
 
-          {totalPages > 1 && (
-            <div className="portfolio-pagination">
-              <ul className="pagination-custom pagination-desktop" aria-label="Project pages">
-                <li>
-                  <button
-                    type="button"
-                    className={`page-item-custom ${currentPage === 1 ? "disabled" : ""}`}
-                    disabled={currentPage === 1}
-                    onClick={() => goToPage(currentPage - 1)}
-                    aria-label="Previous page"
-                  >
-                    <ChevronLeft size={16} />
-                  </button>
-                </li>
-
-                {Array.from({ length: totalPages }).map((_, i) => {
-                  const page = i + 1;
-                  return (
-                    <li key={page}>
-                      <button
-                        type="button"
-                        className={`page-item-custom ${currentPage === page ? "active" : ""}`}
-                        onClick={() => goToPage(page)}
-                        aria-current={currentPage === page ? "page" : undefined}
-                      >
-                        {page}
-                      </button>
-                    </li>
-                  );
-                })}
-
-                <li>
-                  <button
-                    type="button"
-                    className={`page-item-custom ${currentPage === totalPages ? "disabled" : ""}`}
-                    disabled={currentPage === totalPages}
-                    onClick={() => goToPage(currentPage + 1)}
-                    aria-label="Next page"
-                  >
-                    <ChevronRight size={16} />
-                  </button>
-                </li>
-              </ul>
-
-              <ul className="pagination-custom pagination-mobile" aria-label="Project pages">
-                <li>
-                  <button
-                    type="button"
-                    className={`page-item-custom ${currentPage === 1 ? "disabled" : ""}`}
-                    disabled={currentPage === 1}
-                    onClick={() => goToPage(currentPage - 1)}
-                    aria-label="Previous page"
-                  >
-                    <ChevronLeft size={16} />
-                  </button>
-                </li>
-
-                {mobilePaginationPages.map((page) => (
-                  <li key={page}>
-                    <button
-                      type="button"
-                      className={`page-item-custom ${currentPage === page ? "active" : ""}`}
-                      onClick={() => goToPage(page)}
-                      aria-current={currentPage === page ? "page" : undefined}
-                    >
-                      {page}
-                    </button>
-                  </li>
-                ))}
-
-                <li>
-                  <button
-                    type="button"
-                    className={`page-item-custom ${currentPage === totalPages ? "disabled" : ""}`}
-                    disabled={currentPage === totalPages}
-                    onClick={() => goToPage(currentPage + 1)}
-                    aria-label="Next page"
-                  >
-                    <ChevronRight size={16} />
-                  </button>
-                </li>
-              </ul>
-            </div>
-          )}
+          <ProjectPagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            mobilePages={mobilePaginationPages}
+            onPageChange={goToPage}
+            placement="bottom"
+          />
         </div>
       </section>
 

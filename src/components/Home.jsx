@@ -95,11 +95,9 @@ export default function Home() {
     }
 
     const handleSplashComplete = () => setIsVisible(true);
-    const fallbackTimer = window.setTimeout(handleSplashComplete, 2200);
     window.addEventListener("splashscreen:complete", handleSplashComplete);
 
     return () => {
-      window.clearTimeout(fallbackTimer);
       window.removeEventListener("splashscreen:complete", handleSplashComplete);
     };
   }, []);

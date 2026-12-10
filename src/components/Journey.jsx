@@ -210,7 +210,10 @@ function JourneyEditorPage({ mode }) {
 
   async function handleSubmit(event) {
     event.preventDefault();
-    if (!form.title.trim() || !form.place.trim() || !form.period.trim()) return;
+    if (!form.title.trim() || !form.place.trim() || !form.period.trim()) {
+      setFeedbackError("Isi periode, title/role, dan company/institution sebelum menyimpan.");
+      return;
+    }
 
     setSaving(true);
     setFeedbackError("");
@@ -573,7 +576,7 @@ export default function Journey() {
               </Link>
             )}
 
-            <div className="journey-tabs" role="tablist" aria-label="Filter timeline">
+            <div className="journey-tabs" role="tablist" aria-label="Journey sections">
               {TABS.map((tab) => {
                 const isSelected = activeTab === tab.key;
                 return (

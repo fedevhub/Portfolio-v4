@@ -17,7 +17,7 @@ const CATEGORIES = [
     key: "frontend",
     label: "Frontend",
     code: "01",
-    description: "Core markup, styling systems, type-safe logic, and component architectures.",
+    description: "Markup, styling, frontend frameworks, and interface design tools.",
     baseline: [
       { id: "core-html", nama: "HTML", icon: "fa-brands fa-html5", color: "#E34F26" },
       { id: "core-css", nama: "CSS", icon: "fa-brands fa-css3-alt", color: "#1572B6" },
@@ -25,27 +25,17 @@ const CATEGORIES = [
       { id: "core-ts", nama: "TypeScript", icon: "bi bi-filetype-tsx", color: "#3178C6" },
       { id: "core-react", nama: "React.js", icon: "fa-brands fa-react", color: "#61DAFB" },
       { id: "core-angular", nama: "Angular", icon: "fa-brands fa-angular", color: "#DD0031" },
-    ],
-  },
-  {
-    key: "design",
-    label: "UI/UX & Design",
-    code: "02",
-    description: "Interface systems, wireframing, and adaptive multi-device layouts.",
-    baseline: [
       { id: "core-figma", nama: "Figma", icon: "fa-brands fa-figma", color: "#F24E1E" },
-      { id: "core-responsive", nama: "Responsive Design", icon: "bi bi-phone", color: "var(--accent-red)" },
-      { id: "core-uiux", nama: "UI/UX Design", icon: "bi bi-bezier2", color: "var(--accent-red)" },
-    ],
-  },
-  {
-    key: "tools",
-    label: "Frameworks, Fullstack & Tools",
-    code: "03",
-    description: "Utility frameworks, version control, API integration, and backend services.",
-    baseline: [
       { id: "core-bootstrap", nama: "Bootstrap", icon: "fa-brands fa-bootstrap", color: "#7952B3" },
       { id: "core-tailwind", nama: "Tailwind CSS", icon: "bi bi-wind", color: "#38BDF8" },
+    ],
+  },
+  {
+    key: "backend",
+    label: "Backend",
+    code: "02",
+    description: "Server-side development, APIs, databases, and development tools.",
+    baseline: [
       { id: "core-git", nama: "Git", icon: "fa-brands fa-git-alt", color: "#F05032" },
       { id: "core-github", nama: "GitHub", icon: "fa-brands fa-github", color: "var(--text-primary)" },
       { id: "core-rest", nama: "REST API", icon: "bi bi-braces", color: "var(--accent-red)" },
@@ -70,13 +60,29 @@ function normalizeSkillToken(value = "") {
 
 function resolveSkillCategory(name = "") {
   const token = normalizeSkillToken(name);
-  if (["html", "css", "javascript", "typescript", "react", "angular", "vite", "nextjs", "vue"].includes(token)) {
+  if (
+    [
+      "html",
+      "css",
+      "javascript",
+      "typescript",
+      "react",
+      "angular",
+      "vite",
+      "nextjs",
+      "vue",
+      "figma",
+      "bootstrap",
+      "tailwind",
+    ].includes(token)
+  ) {
     return "frontend";
   }
-  if (["figma", "responsivedesign", "uiuxdesign", "canva", "adobexd"].includes(token)) {
-    return "design";
-  }
-  return "tools";
+  return "backend";
+}
+
+function isRemovedSkill(name = "") {
+  return ["responsivedesign", "uiuxdesign"].includes(normalizeSkillToken(name));
 }
 
 function sortSkillsOldestFirst(items) {
@@ -103,12 +109,40 @@ export default function Skills() {
   const [skills, setSkills] = useState([]);
   const [form, setForm] = useState(INITIAL_FORM);
   const [editId, setEditId] = useState(null);
+  const [isFormOpen, setIsFormOpen] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [formError, setFormError] = useState("");
   const [activeCategory, setActiveCategory] = useState("all");
   const [deleteTarget, setDeleteTarget] = useState(null);
 
   const { role } = useAuth();
   const location = useLocation();
   const isAdmin = role === "admin" && location.pathname.startsWith("/admin");
+
+  useEffect(() => {
+    if (!isFormOpen) return undefined;
+
+    const previousHtmlOverflow = document.documentElement.style.overflow;
+    const previousBodyOverflow = document.body.style.overflow;
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape" && !isSaving) {
+        setForm(INITIAL_FORM);
+        setEditId(null);
+        setFormError("");
+        setIsFormOpen(false);
+      }
+    };
+
+    document.documentElement.style.overflow = "hidden";
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.documentElement.style.overflow = previousHtmlOverflow;
+      document.body.style.overflow = previousBodyOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isFormOpen, isSaving]);
 
   useEffect(() => {
     let active = true;
@@ -133,12 +167,13 @@ export default function Skills() {
   const categorizedGroups = useMemo(() => {
     const dbByCategory = {
       frontend: [],
-      design: [],
-      tools: [],
+      backend: [],
     };
     const seenTokens = new Set();
 
     skills.forEach((item) => {
+      if (isRemovedSkill(item.nama)) return;
+
       const cat = resolveSkillCategory(item.nama);
       seenTokens.add(normalizeSkillToken(item.nama));
       dbByCategory[cat].push({
@@ -170,20 +205,57 @@ export default function Skills() {
   function resetForm() {
     setForm(INITIAL_FORM);
     setEditId(null);
+    setFormError("");
+    setIsFormOpen(false);
   }
 
-  async function handleAdd() {
-    if (!form.nama || !form.icon) return;
+  async function handleSave(event) {
+    event.preventDefault();
+    if (!form.nama.trim() || !form.icon.trim()) {
+      setFormError("Nama skill dan icon class wajib diisi.");
+      return;
+    }
 
-    const { data, error } = await supabase
-      .from("Skills")
-      .insert([form])
-      .select()
-      .single();
+    setIsSaving(true);
+    setFormError("");
 
-    if (!error && data) {
-      setSkills((prev) => sortSkillsOldestFirst([...prev, data]));
+    try {
+      if (editId) {
+        const { error } = await supabase
+          .from("Skills")
+          .update({ ...form, nama: form.nama.trim(), icon: form.icon.trim() })
+          .eq("id", editId);
+
+        if (error) throw error;
+
+        setSkills((prev) =>
+          sortSkillsOldestFirst(
+            prev.map((item) =>
+              item.id === editId
+                ? { ...item, ...form, nama: form.nama.trim(), icon: form.icon.trim() }
+                : item,
+            ),
+          ),
+        );
+      } else {
+        const { data, error } = await supabase
+          .from("Skills")
+          .insert([{ ...form, nama: form.nama.trim(), icon: form.icon.trim() }])
+          .select()
+          .single();
+
+        if (error) throw error;
+        if (!data) throw new Error("Data skill tidak berhasil dikembalikan setelah disimpan.");
+
+        setSkills((prev) => sortSkillsOldestFirst([...prev, data]));
+      }
+
       resetForm();
+    } catch (error) {
+      console.error("Error saving skill:", error);
+      setFormError(error?.message || "Gagal menyimpan skill.");
+    } finally {
+      setIsSaving(false);
     }
   }
 
@@ -200,24 +272,8 @@ export default function Skills() {
       color: skill.color || "#D62849",
     });
     setEditId(skill.id);
-  }
-
-  async function handleUpdate() {
-    const { error } = await supabase
-      .from("Skills")
-      .update(form)
-      .eq("id", editId);
-
-    if (!error) {
-      setSkills((prev) =>
-        sortSkillsOldestFirst(
-          prev.map((item) =>
-            item.id === editId ? { ...item, ...form } : item,
-          ),
-        ),
-      );
-      resetForm();
-    }
+    setFormError("");
+    setIsFormOpen(true);
   }
 
   return (
@@ -230,96 +286,62 @@ export default function Skills() {
           viewport={{ once: true, amount: 0.15 }}
           transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
         >
-          <div className="section-header-editorial skills-header">
-            <span className="section-kicker">Skills</span>
-            <h2 id="skills-title" className="section-headline">
-              Tools &amp; <span className="section-headline-accent">Technologies</span>
-            </h2>
-            <p className="section-lead">
-              The languages, UI systems, frameworks, and tools I work with across frontend and
-              fullstack development.
-            </p>
+          <div className="skills-heading-actions">
+            <div className="section-header-editorial skills-header">
+              <span className="section-kicker">Skills</span>
+              <h2 id="skills-title" className="section-headline">
+                Tools &amp; <span className="section-headline-accent">Technologies</span>
+              </h2>
+              <p className="section-lead">
+                The languages, UI systems, frameworks, and tools I work with across frontend and
+                fullstack development.
+              </p>
+            </div>
           </div>
 
-          <div className="skills-filter-group" role="tablist" aria-label="Filter skill categories">
-            {[{ key: "all", label: "All Stack" }, ...CATEGORIES].map((category) => {
-              const isSelected = activeCategory === category.key;
-              return (
-                <button
-                  key={category.key}
-                  type="button"
-                  role="tab"
-                  aria-selected={isSelected}
-                  className={`skills-filter-btn ${isSelected ? "is-active" : ""}`}
-                  onClick={() => setActiveCategory(category.key)}
-                >
-                  <span className="skills-filter-label">{category.label}</span>
-                  {isSelected && (
-                    <Motion.span
-                      layoutId="skillsTabUnderline"
-                      className="skills-filter-underline"
-                      transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-                    />
-                  )}
-                </button>
-              );
-            })}
+          <div className="skills-controls">
+            {isAdmin && (
+              <button
+                type="button"
+                className="btn-futuristic-primary skills-add-btn"
+                onClick={() => {
+                  setForm(INITIAL_FORM);
+                  setEditId(null);
+                  setFormError("");
+                  setIsFormOpen(true);
+                }}
+              >
+                <Plus size={16} aria-hidden="true" />
+                <span>Add Skill</span>
+              </button>
+            )}
+
+            <div className="skills-filter-group" role="tablist" aria-label="Filter skill categories">
+              {[{ key: "all", label: "All Stack" }, ...CATEGORIES].map((category) => {
+                const isSelected = activeCategory === category.key;
+                return (
+                  <button
+                    key={category.key}
+                    type="button"
+                    role="tab"
+                    aria-selected={isSelected}
+                    className={`skills-filter-btn ${isSelected ? "is-active" : ""}`}
+                    onClick={() => setActiveCategory(category.key)}
+                  >
+                    <span className="skills-filter-label">{category.label}</span>
+                    {isSelected && (
+                      <Motion.span
+                        layoutId="skillsTabUnderline"
+                        className="skills-filter-underline"
+                        transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                      />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </Motion.div>
-
-        {isAdmin && (
-          <div className="skills-admin-panel">
-            <div className="skills-admin-title">
-              <span>{editId ? "Edit Skill Record" : "Add New Skill to Database"}</span>
-            </div>
-            <div className="skills-form">
-              <input
-                type="text"
-                placeholder="Skill name (e.g. React.js)"
-                value={form.nama}
-                onChange={(e) => setForm((c) => ({ ...c, nama: e.target.value }))}
-              />
-
-              <input
-                type="text"
-                placeholder="Icon class (e.g. fa-brands fa-react)"
-                value={form.icon}
-                onChange={(e) => setForm((c) => ({ ...c, icon: e.target.value }))}
-              />
-
-              <div className="color-input-group">
-                <input
-                  type="color"
-                  aria-label="Pick icon color"
-                  value={form.color}
-                  onChange={(e) => setForm((c) => ({ ...c, color: e.target.value }))}
-                />
-                <input
-                  type="text"
-                  aria-label="Hex color code"
-                  value={form.color}
-                  onChange={(e) => setForm((c) => ({ ...c, color: e.target.value }))}
-                />
-              </div>
-
-              {editId ? (
-                <div className="skills-form-btns">
-                  <button type="button" className="btn btn-update" onClick={handleUpdate}>
-                    Update
-                  </button>
-                  <button type="button" className="btn btn-cancel" onClick={resetForm}>
-                    Cancel
-                  </button>
-                </div>
-              ) : (
-                <button type="button" className="btn btn-add" onClick={handleAdd}>
-                  <Plus size={16} aria-hidden="true" />
-                  <span>Add Skill</span>
-                </button>
-              )}
-            </div>
-          </div>
-        )}
 
         {/* Architectural Directory Rows (Distinct from cards) */}
         <AnimatePresence mode="wait">
@@ -399,6 +421,97 @@ export default function Skills() {
         onCancel={() => setDeleteTarget(null)}
         onConfirm={() => handleDelete(deleteTarget.id)}
       />
+
+      {isFormOpen && (
+        <div
+          className="skill-editor-backdrop"
+          onClick={() => {
+            if (!isSaving) resetForm();
+          }}
+        >
+          <div
+            className="skill-editor-modal"
+            onClick={(event) => event.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="skill-editor-title"
+          >
+            <div className="skill-editor-header">
+              <div>
+                <span className="section-kicker">Skill Record</span>
+                <h3 id="skill-editor-title">{editId ? "Edit Skill" : "Add Skill"}</h3>
+              </div>
+              <button
+                type="button"
+                className="skill-editor-close"
+                onClick={resetForm}
+                disabled={isSaving}
+                aria-label="Close skill form"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <form className="skill-editor-form" onSubmit={handleSave}>
+              <label>
+                <span>Skill name</span>
+                <input
+                  type="text"
+                  placeholder="e.g. React.js"
+                  value={form.nama}
+                  onChange={(event) => setForm((current) => ({ ...current, nama: event.target.value }))}
+                  required
+                />
+              </label>
+
+              <label>
+                <span>Icon class</span>
+                <input
+                  type="text"
+                  placeholder="e.g. fa-brands fa-react"
+                  value={form.icon}
+                  onChange={(event) => setForm((current) => ({ ...current, icon: event.target.value }))}
+                  required
+                />
+              </label>
+
+              <label className="skill-editor-color">
+                <span>Icon color</span>
+                <div className="color-input-group">
+                  <input
+                    type="color"
+                    aria-label="Pick icon color"
+                    value={form.color}
+                    onChange={(event) => setForm((current) => ({ ...current, color: event.target.value }))}
+                  />
+                  <input
+                    type="text"
+                    aria-label="Hex color code"
+                    value={form.color}
+                    onChange={(event) => setForm((current) => ({ ...current, color: event.target.value }))}
+                  />
+                </div>
+              </label>
+
+              {formError && <p className="skill-editor-error" role="alert">{formError}</p>}
+
+              <div className="skill-editor-actions">
+                <button
+                  type="button"
+                  className="btn-futuristic-secondary"
+                  onClick={resetForm}
+                  disabled={isSaving}
+                >
+                  Cancel
+                </button>
+                <button type="submit" className="btn-futuristic-primary" disabled={isSaving}>
+                  {isSaving ? "Saving..." : editId ? "Save Changes" : "Add Skill"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </section>
   );
 }
